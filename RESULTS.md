@@ -1,4 +1,4 @@
-# RESULTS: every number, with its confidence interval and the command that produced it
+# Results
 
 > **A note from me (Shefali).** This file was prepared with AI assistance (Claude Code) and I
 > checked its numbers against the CSVs. If you are new to the repo: `egittins/` is the simulator
@@ -6,8 +6,10 @@
 > `results/*.csv` and `figures/*.png`, and each section below names the script it ran and the
 > CSV it reads from. Every number here comes from one of those CSVs.
 
-All simulations: M/G/1, grid step h = 0.01, inter-arrivals rounded to the nearest
-quantum, load ρ = 0.8 unless stated. Every comparison is **paired** (common random
+Every number in this file has a confidence interval and the command that produced it.
+
+All simulations are M/G/1, grid step h = 0.01, inter-arrivals rounded to the nearest
+quantum, load ρ = 0.8 unless stated. Every comparison is paired (common random
 numbers: the same seed, hence the same arrival/size stream, for every policy in a
 trial). "MRT" = mean response time. CIs are 95% t intervals over independent trials
 unless stated. Machine: Apple Silicon Mac, 14 cores, Python 3.12, numba 0.67.
@@ -27,7 +29,7 @@ python -m pytest tests -q                 # 58 tests
 
 Both kernels tabulate the Gittins rank at every integer age below the last atom.
 "Direct" is Definition 2.5 evaluated at every age against every later atom, O(K·L);
-"hull" is the convex-hull sweep, O(K + L). Output is **bit-identical** on every
+"hull" is the convex-hull sweep, O(K + L). Output is bit-identical on every
 distribution below (max relative difference 0.0), and on 10 random pmfs with masses
 spanning 6 orders of magnitude agrees with an exact brute-force evaluation of
 Definition 2.5 to 1e-10 (`tests/test_gittins.py`).
@@ -69,37 +71,37 @@ is why ρ = 0.98 (m ≈ 50) on 1-6-14 (dense atoms, jobs of ~700 quanta) is the 
 (Timings are for the reference kernel; the skip-ahead kernel below is the default from this
 branch on.)
 
-**Full existing baseline grid** (§5b/§11: 2 distributions × 2 loads × 3 n × 100 trials, three
+Full existing baseline grid (§5b/§11: 2 distributions × 2 loads × 3 n × 100 trials, three
 policies per trial on the same stream, plus the 4 × 100,000-busy-period true-Gittins reference per
 (distribution, load)). Extrapolated from the table above (reference kernel): 2,940 core-seconds,
 ~3.5 min wall on 14 workers with perfect scaling; ~25 min at the script's default `--workers 2`.
 
-**Measured** (2026-09-17, skip-ahead kernel, `python -m experiments.baseline_comparison --workers 14
---out <scratch>`, output deleted afterwards): **wall-clock 860 s = 14.3 min, 2,079 CPU-seconds**, so
+Measured (2026-09-17, skip-ahead kernel, `python -m experiments.baseline_comparison --workers 14
+--out <scratch>`, output deleted afterwards): wall-clock 860 s = 14.3 min, 2,079 CPU-seconds, so
 the 14 workers were busy 17% of the time: the four true-Gittins references (4 × 100,000 busy periods
 each) run serially in the main process before each cell's pool starts, and dominate the wall-clock.
-**Total jobs simulated: 491,681,028** (counted exactly: 149,261,514 per policy over the 1,200 trials
+Total jobs simulated: 491,681,028 (counted exactly: 149,261,514 per policy over the 1,200 trials
 × 3 policies, plus 43,896,486 in the references). The ρ = 0.98 cells are 94% of the job count.
 
-**Reproduction check of `results/baseline_comparison.csv`** (`results/baseline_rerun_check.csv`, per
+Reproduction check of `results/baseline_comparison.csv` (`results/baseline_rerun_check.csv`, per
 cell): the rerun's `true_paired` and `ell` columns are bit-identical to the CSV in all 1,200 trials.
 The `empirical` and `truncated` columns are reproduced at ρ = 0.8 (identical in most trials; a few
 n = 10 trials differ by < 1e-4 relative, consistent with last-bit differences in the rank table
-flipping a tie) but **not at ρ = 0.98**, where every trial differs, by up to 157% in a single trial,
+flipping a tie) but *not* at ρ = 0.98, where every trial differs, by up to 157% in a single trial,
 and the cell medians move (empirical: 1-6-14 n = 10 / 100 / 1,000: 3.677 → 3.775, 1.336 → 1.375,
 1.057 → 1.035; Pareto: 1.573 → 1.593, 1.136 → 1.126, 1.112 → 1.084). The long unpaired reference
-column also differs (e.g. 1-6-14 ρ = 0.8: 27.029 → 27.014). **Cause (bisected 2026-09-17):** the ρ = 0.98 empirical and truncated values were simulated with
-**3,000 busy periods per trial** (the run's original setting; the CSV's first write, 83989fd, and its
+column also differs (e.g. 1-6-14 ρ = 0.8: 27.029 → 27.014). The cause (bisected 2026-09-17): the ρ = 0.98 empirical and truncated values were simulated with
+3,000 busy periods per trial (the run's original setting; the CSV's first write, 83989fd, and its
 completion, bfba071), and every probed value reproduces bit-exactly with the current code at 3,000
 busy periods on the trial's seed. Commit f4241ad (2026-09-16) then added the `true_paired` column with
-the script's new default of **4,000** busy periods and kept the empirical and truncated values
+the script's new default of 4,000 busy periods and kept the empirical and truncated values
 ("unchanged"). So each ρ = 0.98 ratio in the CSV divides a 3,000-busy-period mean response time by a
 4,000-busy-period one on the same seed: the first 3,000 busy periods are shared, the last 1,000 are
 not, and the pairing is broken there (which is also why the CSV's "residual IQR below 1 at ρ = 0.98"
 in the note above was larger than pairing alone would leave). The ρ = 0.8 cells used 10,000 busy
 periods for all columns and are correctly paired. No code version is at fault; the current code is
 consistent with every version probed (a2148d4 … f4241ad give the same values).
-Consequence: quote the ρ = 0.8 cells and the 40,000-busy-period ρ = 0.98 cells (below,
+The consequence: quote the ρ = 0.8 cells and the 40,000-busy-period ρ = 0.98 cells (below,
 all columns from one run); the 4,000-busy-period ρ = 0.98 rows of `baseline_comparison.csv` and the
 "old" column of the comparison table are mis-paired. Regenerating them consistently takes 14 min on
 14 workers (`--loads 0.98 --busy098 4000 --out ...`).
@@ -133,7 +135,7 @@ arrival stream (same seed and busy-period count: paired, common random numbers).
 | | | | | 100 | 1.136 [1.01, 1.24]; 1.129 ± 0.038 | 1.170 [1.08, 1.27]; 1.171 ± 0.040 |
 | | | | | 1000 | 1.112 [1.00, 1.18]; 1.077 ± 0.031 | 1.089 [0.97, 1.15]; 1.052 ± 0.028 |
 
-Notes. Pairing matters: a single 4,000-busy-period run of true Gittins itself, divided by
+A few notes on this table. Pairing matters: a single 4,000-busy-period run of true Gittins itself, divided by
 the long reference, has median 0.87–0.94 and SD 0.25–0.30 across seeds at ρ = 0.98 (heavy-tailed
 response times), so unpaired ratios put several medians below 1 in the earlier version of this
 table; paired, every empirical-Gittins median is ≥ 1. The residual IQR below 1 at ρ = 0.98 is
@@ -182,14 +184,14 @@ Pareto 146.9 ± 5.2 (was 143.2).
 (At n = 10 the truncation level exceeds every sample, so truncated = empirical in both runs; the 1-6-14
 n = 10 truncated rows equal the empirical rows and are omitted.)
 
-Reading. With 10× the busy periods, **no trial in any cell has a ratio below 1** (it was 10–32% of trials
+With 10× the busy periods, no trial in any cell has a ratio below 1 (it was 10–32% of trials
 at n ≥ 100 before), the IQRs at n = 1,000 shrink from ~0.15 to ~0.05, and the pooled-ratio CIs narrow about
 3×. Where the two runs differ in the pooled estimate (1-6-14 n = 1,000: 1.032 → 1.052; Pareto n = 100:
 1.134 → 1.175; Pareto n = 1,000 truncated 1.055 → 1.074) the old CI contains or touches the new estimate: the
 old run at these cells was one low draw of a heavy-tailed statistic, not a different answer. The new values are
 the ones to quote for ρ = 0.98.
 
-**Are the bounded-Pareto cells now distinguishable?** Yes, all four comparisons (long run, bootstrap over trials):
+With the longer run, all four bounded-Pareto comparisons are also now distinguishable (bootstrap over trials):
 
 | comparison (bounded Pareto, ρ = 0.98) | difference of pooled ratios | 95% CI | note |
 |---|---:|---|---|
@@ -211,7 +213,7 @@ distinguishable for both policies. None of this changes the ρ = 0.8 cells, whic
 same selection rule but, after selecting the served job, walks its chain of atoms with an O(1) test — does it
 still beat the best *waiting* job, with the same finite-FCFS / infinite-PLCFS tie-break on sequence number — and
 only stops where the reference kernel would have switched jobs. The waiting-job scan is done only when an atom
-falls inside the run, so FCFS/PLCFS pay nothing. Per-job response times and sizes are **bit-identical** to the
+falls inside the run, so FCFS/PLCFS pay nothing. Per-job response times and sizes are bit-identical to the
 reference kernel on both distributions at ρ = 0.8 and 0.98 for FCFS, PLCFS, true Gittins, empirical (n = 30,
 1,000) and truncated Gittins, and arbitrary wiggly tables with ∞ regions (the test), and on every timing call below.
 
@@ -233,7 +235,7 @@ The full baseline grid would take ~1,000 core-seconds instead of ~2,940 with thi
 **Command:** `python -m experiments.convergence_slopes` → `results/convergence_slopes.csv`
 
 For each (distribution, load, policy), the log-log slope of (pooled ratio − 1) against n over
-n = 10, 100, 1,000 (**three points per fit**, two where noted), pooled ratio = Σ trial MRT / Σ paired
+n = 10, 100, 1,000 (three points per fit, two where noted), pooled ratio = Σ trial MRT / Σ paired
 true-Gittins MRT; ρ = 0.8 from `baseline_comparison.csv` (10,000 busy periods per trial), ρ = 0.98
 from `baseline_comparison_long.csv` (40,000). 95% CI = percentile bootstrap over trials, resampled
 independently within each n cell (10,000 resamples). Theoretical reference: Theorems 6.1 and 6.3
@@ -252,8 +254,8 @@ than the guarantee is consistent with it (the bound is an upper bound), a shallo
 | bounded Pareto, 0.98 | empirical | 0.666 / 0.175 / 0.106 | −0.40 [−0.43, −0.37] | −0.25 | yes (steeper) |
 | bounded Pareto, 0.98 | truncated | – / 0.221 / 0.074 | −0.48 [−0.54, −0.41] (two points: n = 10 dropped, truncated = empirical there) | −0.33 | yes (steeper) |
 
-Reading. The **untruncated** empirical policy converges far faster than its n^{−1/4} guarantee in every
-cell (slopes −0.4 to −0.9; on 1-6-14 close to n^{−1}), so the bound is loose there. The **truncated**
+The untruncated empirical policy converges far faster than its n^{−1/4} guarantee in every
+cell (slopes −0.4 to −0.9; on 1-6-14 close to n^{−1}), so the bound is loose there. The truncated
 policy tracks its n^{−1/3} guarantee closely at ρ = 0.8 (−0.31 on 1-6-14, −0.25 on the Pareto; both CIs
 exclude −0.33 but by 0.02–0.08, and the Pareto's is *shallower* than guaranteed, which the theorem does
 not cover since its constant is for the light-tailed limit); at ρ = 0.98 the truncated fits rest on two
@@ -322,7 +324,7 @@ Gittins gains nothing there (stationary FCFS/Gittins = 1.425 at (0.6, 0.3, 0.1),
 1.000 at (0.1, 0.3, 0.6)). Together the two directions say: a stale fit can be worse than
 FCFS or merely no better than it; k-updating with w ≥ 200 tracks the genie either way.
 
-### Three kinds of drift side by side (`figures/s13_drift_types.png`, `results/s13_drift_types.csv`)
+### The three kinds of drift compared (`figures/s13_drift_types.png`, `results/s13_drift_types.csv`)
 
 Whole-run ratio to the genie, ρ = 0.8; rows are the headline run (40 trials × 4,000 busy
 periods), the T = 2000 cell of the sweep (20 × 2,500), and the Pareto tail run (40 × 4,000).
@@ -333,7 +335,7 @@ periods), the T = 2000 cell of the sweep (20 × 2,500), and the Pareto tail run 
 | shape drift, load pinned (mean-preserving, T = 2000) | 1.099 ± 0.006 | 1.042 ± 0.004 | 1.012 ± 0.002 |
 | tail gets heavier (Pareto α 2.0 → 1.2) | 3.576 ± 0.174 | 1.039 ± 0.009 | 1.024 ± 0.004 |
 
-Reading: *what* drifts decides whether a static fit needs replacing. When the weights of the
+Which quantity drifts determines whether a static fit needs replacing. When the weights of the
 modes shift, the stale fit is no better than FCFS; when the shape drifts with the load pinned
 it loses ~4%; when only the tail index moves, the rank function barely changes (the ratio of
 complementary CDFs is nearly the same for α = 2.0 and 1.2 over the ages that matter) and the
@@ -354,10 +356,11 @@ between 0.10 and 0.70 with period T; stationary control at w₆ = 0.40.
 | w = 500 | 1.043 ± 0.003 | **1.023 ± 0.003** | 1.012 ± 0.002 | 1.013 ± 0.002 | 1.011 ± 0.002 |
 | w = 2000 | **1.031 ± 0.003** | 1.038 ± 0.005 | **1.010 ± 0.001** | **1.004 ± 0.001** | **1.003 ± 0.001** |
 
-Reading: w = 50 is variance-limited everywhere (~1.12); at T = 500 the best window is 500
-(w = 2000 lags: 1.038); at T = 100 the drift is faster than any window can track and the
-longest window, which averages over cycles, is best. "Too long is stale" holds only in the
-T = 500 column: w = 2000 is best or tied in the other four columns and in the headline run.
+In this sweep, w = 50 is variance-limited everywhere (~1.12); at T = 500 the best window is 500
+(w = 2000 lags: 1.038); and at T = 100 the drift is faster than any window can track, so the
+longest window, which averages over cycles, is best. The intuition that a long window goes
+stale only actually shows up in the T = 500 column: w = 2000 is best or tied in the other four
+columns and in the headline run.
 
 ### Bounded-Pareto tail drift (40 trials × 4,000 busy periods)
 
@@ -413,7 +416,7 @@ Drift (0.1, 0.3, 0.6) → (0.6, 0.3, 0.1), as in the §13 headline.
 | k-updating NN no hazard, w = 500 | 1.023 ± 0.002 |
 | k-updating NN tail-only, w = 500 | 1.116 ± 0.005 |
 
-Reading (revised after the label-free experiment, §13 below). On 1-6-14 the tail-only net sits
+How to read these two tables (revised after the label-free experiment, §13 below). On 1-6-14 the tail-only net sits
 at FCFS level (1.095 vs FCFS 1.089), but that is a fact about this regression, not about the
 features: ranking by the sample mean excess E[S − a | S > a], which is one of the three tail-only
 features, gives 1.015 ± 0.003 on the same windows and seeds (`results/s13_labelfree_static_summary.csv`).
@@ -442,7 +445,7 @@ simulator) paired against true Gittins on 10,000 busy periods.
 | from scratch | log-rank at 32 knots over age, linear interpolation, constant init (= FCFS, 1.093) | 0.03, 2.0 | 1.090 | 1.090 | 1.159 |
 | fine-tune | the full-feature imitation net (starts at 1.001) | 3e-5, 0.3 | 1.002 | 1.005 | 1.008 |
 
-Reading: fine-tuning reproduces — it holds the imitation optimum (the policy-gradient signal
+Fine-tuning reproduces: it holds the imitation optimum (the policy-gradient signal
 is too noisy to improve on it, and small enough not to damage it; lr ≥ 1e-4 does damage it,
 to ~1.02–1.10). From scratch, two seeds settle on a table whose maximum is at age 0 (r(0) = 22
 and 31 against r ≤ 8 elsewhere): a new arrival never preempts, so the deterministic simulator
@@ -452,7 +455,7 @@ than FCFS (1.159). No seed found the two-mode structure. An earlier variant with
 parameters) diverged to 1.31–2.01 on all seeds: each age parameter sees only the few
 decisions taken at that exact age, and the noise wins.
 
-Decision: fine-tune reproduces across seeds; scratch reproduces its *qualitative*
+So for the write-up: fine-tune reproduces across seeds; scratch reproduces its qualitative
 conclusion (does not beat FCFS) but not its number. Include only as a one-liner ("policy
 gradient on busy-period episodes is too noisy to discover the rank structure; imitation
 supplies it") or leave out.
@@ -477,19 +480,19 @@ python -m experiments.labelfree figures --arch linear; python -m experiments.lab
 `results/s13_labelfree_hparams.csv` (no setting was tried and dropped; the two `--quick`
 smoke tests are not logged). Module: `egittins/labelfree.py`; tests: `tests/test_labelfree.py` (10).
 
-Why: the imitation nets regress onto exact Gittins ranks, so they cannot say what a scheduler
-needs to *know*; REINFORCE never beat FCFS because its gradient is too noisy. Here the only
-training signal is the simulated mean response time, optimized by CMA-ES (derivative-free) with
-**common random numbers**: every candidate in a generation is scored on the same seeds, fresh
+The motivation: the imitation nets regress onto exact Gittins ranks, so they cannot say what a
+scheduler needs to know, and REINFORCE never beat FCFS because its gradient is too noisy. Here
+the only training signal is the simulated mean response time, optimized by CMA-ES
+(derivative-free) with common random numbers: every candidate in a generation is scored on the same seeds, fresh
 seeds every generation. Only the ordering of the rank over ages matters to a SOAP policy, so
 learned ranks are compared with Gittins by Spearman correlation and, in the overlays, after a
 quantile-matching monotone rescale. Gittins is used only in evaluation.
 
-### Stage 0 — positive control on 1-6-14, ρ = 0.8 (`results/s13_labelfree_stage0*.csv`)
+### Stage 0: positive control on 1-6-14, ρ = 0.8 (`results/s13_labelfree_stage0*.csv`)
 
 Policy class = log-rank at 32 knots over age, linearly interpolated (the RL scratch arm's class),
 initialized constant (= FCFS). CMA-ES popsize 16, σ₀ = 1, 150 generations, 4 fresh seeds × 2,000
-busy periods per candidate per generation: **19.2 M busy periods per optimizer seed**, 18–20 s each.
+busy periods per candidate per generation: 19.2 M busy periods per optimizer seed, 18–20 s each.
 Evaluation on 20 fresh trials × 10,000 busy periods, paired against true Gittins on the same seed.
 
 | policy | MRT / true Gittins (mean ± 95% CI) | Spearman vs true Gittins rank |
@@ -506,20 +509,20 @@ keeps the Spearman at 0.6–0.8 despite the 1.005 ratio. On fixed validation see
 goes from 1.017–1.071 (generation 1) to 1.0067 by generation 150 for every seed
 (`s13_labelfree_stage0_curves.csv`). The random-table control matters: on 1-6-14 *any*
 non-degenerate preemptive table beats FCFS (1.067), so "below FCFS" is a low bar; 1.005 with the
-two dips is not. Verdict: the RL scratch arm's failure (1.090–1.159) was the optimizer, not the
-policy class.
+two dips is not. So the RL scratch arm's failure (1.090–1.159) came down to the optimizer, not
+the policy class.
 
-### Stage 1 — features from a sample window, trained across distributions
+### Stage 1: features from a sample window, trained across distributions
 
 Policy = linear map (or one SiLU hidden layer of 8) from the standardized feature tier
 (`egittins.imitation.FEATURE_SETS`: tail_only ⊂ no_hazard ⊂ full; 3 / 9 / 11 features, 3 / 9 / 11
 or 40 / 88 / 104 parameters) to a rank, tabulated over integer ages from one window of n = 500,
-∞ beyond the largest sample. **Training set**: 14 random distributions from the imitation generators
+∞ beyond the largest sample. The training set is 14 random distributions from the imitation generators
 with the held-out parameters excluded (`s13_labelfree_train_dists.csv`: 6 mixtures, 3 bounded
 Pareto, 2 Weibull, 2 few-atom discrete, CV² 0.07–3.6, FCFS/Gittins 1.00–2.52), one window each.
 Loss = mean over the 14 of MRT / MRT(FCFS) on the same seed. CMA-ES popsize 16, σ₀ = 1 (linear) or
 0.5 (MLP), 120 generations, 2 fresh seeds × 1,000 busy periods × 14 distributions per candidate:
-**53.8 M busy periods per run**, 21–35 s each; 18 runs = 968 M busy periods (the fixed-seed
+53.8 M busy periods per run, 21–35 s each; 18 runs = 968 M busy periods (the fixed-seed
 validation checks every 10 generations add ~1%). The mean over training distributions of
 Gittins/FCFS (the oracle floor, never used in training) is 0.805; final training-validation
 losses were tail_only 0.8134 / 0.810–0.814 (linear / MLP), no_hazard 0.8086–0.8088 / 0.8082–0.8088,
@@ -552,14 +555,14 @@ Check (`results/s13_labelfree_mean_excess_check.csv`): every tail-only run's ran
 decimals; the *true* distribution's mean excess gives 1.014 ± 0.003 (1-6-14) and 1.018 ± 0.003
 (Pareto), so on the Pareto about 1.5% of the 3.3% is sampling error in the window.
 
-Reading.
-1. **What the label-free search finds is "serve the job with the least expected remaining work"**:
+A few conclusions.
+1. What the label-free search finds is "serve the job with the least expected remaining work":
    with tail mass, count and mean excess to work with, all six runs (3 seeds × 2 architectures)
    converge to the ordering by conditional mean excess, which is within 1.5% of Gittins on 1-6-14
    and 3.3% on the Pareto, i.e. 0.8% and 1% behind exact empirical Gittins on the same windows. The
    mean excess is the b = ∞ member of the Gittins family (an upper bound on the rank) and it already
    dips just before each mode of 1-6-14, so it carries most of the "finish the job" structure.
-2. **The richer tiers do not help without labels at this budget, and hurt on 1-6-14.** With
+2. The richer tiers do not help without labels at this budget, and they hurt on 1-6-14. With
    quantiles or hazard features the search reaches a lower *training* loss (0.8085 vs 0.8134) but
    on held-out 1-6-14 lands anywhere from 1.06 to 1.11 depending on the seed, with CIs up to ±0.026
    (the same policy is good on some windows and FCFS-like on others), while on the Pareto it is
@@ -568,7 +571,7 @@ Reading.
    the imitation net was handed in its labels. Higher Spearman (0.9 vs 0.8 on 1-6-14) with worse
    response time also says Spearman over all ages is a weak proxy: what matters is the ordering at
    the few ages where jobs actually compete.
-3. **This revises the imitation ablation's reading.** The imitation tail-only net (1.095) is far
+3. This revises the imitation ablation's reading. The imitation tail-only net (1.095) is far
    worse than ranking by mean excess (1.015) computed from the same three features, so "survivor
    mass and mean excess alone cannot see that an atom is coming" (§13 imitation, above) is not a
    statement about the features; it is a statement about that regression. The features do see it.
