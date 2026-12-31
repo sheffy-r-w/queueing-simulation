@@ -13,7 +13,7 @@ This repo simulates empirical Gittins scheduling in the M/G/1 queue, the policy 
 ## Quick start
 
 ```bash
-pip install -r requirements.txt            # torch is only needed for the imitation and RL experiments
+pip install -r requirements.txt            # torch needed for imitation and (failed :( ) RL experiments
 python -m pytest tests -q                 # tests: direct kernel, simulator vs. P-K and E[S]/(1-ρ)
 python -m experiments.slide_figures       # figures/s02_spectrum.png, figures/s04_gittins_intuition.png
 python -m experiments.eda_tails           # figures/s08_tail_ratio.png, figures/s07_rank_functions.png
