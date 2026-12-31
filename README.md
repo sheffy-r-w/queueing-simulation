@@ -13,7 +13,7 @@ This repo simulates empirical Gittins scheduling in the M/G/1 queue, the policy 
 ## Quick start
 
 ```bash
-pip install -r requirements.txt            # torch needed for imitation and (failed :( ) RL experiments
+pip install -r requirements.txt            # torch is only needed for the imitation and RL experiments
 python -m pytest tests -q                 # tests: direct kernel, simulator vs. P-K and E[S]/(1-ρ)
 python -m experiments.slide_figures       # figures/s02_spectrum.png, figures/s04_gittins_intuition.png
 python -m experiments.eda_tails           # figures/s08_tail_ratio.png, figures/s07_rank_functions.png
@@ -29,6 +29,21 @@ python -m experiments.slide_export        # figures/slides/*.png: the same figur
 `RESULTS.md` has every number, with CIs and the command that produced it.
 
 Every experiment writes its raw results to `results/*.csv` and can re-plot with `--plot`.
+
+## Results at a glance
+
+![Mean response time relative to the optimal schedule, by sample size, load and workload](figures/s11_baseline.png)
+
+- With 1,000 past job sizes, empirical Gittins is within 1–2% of the optimal policy at load 0.8
+  (median ratio to true Gittins: 1.005 on 1-6-14, 1.017 on bounded Pareto).
+- Under drift, refitting from the last 500 completed jobs stays within 1–3% of a genie that
+  knows the current distribution (1.012, 1.012 and 1.024 across the three kinds of drift below).
+- REINFORCE from scratch did not beat FCFS (1.090–1.159, against 1.093 for FCFS). Fine-tuning
+  the imitation-learned rank held its starting point (1.002–1.008).
+
+![Which kinds of drift hurt a policy fitted once](figures/s13_drift_types.png)
+
+`RESULTS.md` has the confidence intervals and the command behind each number.
 
 ## What's implemented
 
